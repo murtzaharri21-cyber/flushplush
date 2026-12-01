@@ -1,0 +1,230 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="font.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; font-family: Fredoka, sans-serif; }
+  #ad { position: absolute; inset: 0; overflow: hidden; }
+  .bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.3) 2px, transparent 2.6px); background-size: 22px 22px; }
+  .rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.18) 0deg 7deg, rgba(255,255,255,0) 7deg 18deg);
+          -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 55%); mask-image: radial-gradient(circle, #000 0%, transparent 55%); }
+  .a { position: absolute; }
+  .c { transform: translate(-50%, -50%); }
+  .cx { transform: translateX(-50%); }
+  .logo { position: absolute; font-weight: 700; line-height: .92; filter: url(#fluff); text-align: center; white-space: nowrap; }
+  .logo .w { display: flex; justify-content: center; }
+  .ch { display: inline-block; color: transparent; background: linear-gradient(180deg, var(--a) 0%, var(--b) 52%, var(--b) 82%, var(--c) 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 .05em 0 var(--c)) drop-shadow(0 .1em .1em rgba(110,50,100,.35)); padding: 0 .01em; }
+  .cap { position: absolute; font-weight: 700; color: #fff; text-align: center; line-height: 1.02; -webkit-text-stroke: .11em #5b2a48; paint-order: stroke fill; text-shadow: 0 .08em 0 #ff5c9d, 0 .14em .2em rgba(90,30,70,.35); white-space: nowrap; }
+  .cap.y { -webkit-text-stroke-color: #7a3f00; text-shadow: 0 .08em 0 #ffb21f, 0 .14em .2em rgba(90,30,70,.35); }
+  .cap.p { -webkit-text-stroke-color: #3b1d6b; text-shadow: 0 .08em 0 #9c6bff, 0 .14em .2em rgba(40,10,70,.35); }
+  .cap.g { -webkit-text-stroke-color: #1f5a2e; text-shadow: 0 .08em 0 #54c26b, 0 .14em .2em rgba(20,60,30,.35); }
+  .sub { position: absolute; font-weight: 600; color: #5b2a48; text-align: center; background: rgba(255,255,255,.9); border-radius: 999px; padding: .38em 1em; box-shadow: 0 .18em 0 rgba(201,58,110,.35); white-space: nowrap; }
+  .phone { position: absolute; border-radius: 9%/4.8%; background: #1d1424; padding: 2.2%; box-shadow: 0 18px 40px rgba(80,30,60,.45), inset 0 0 0 2px #3b2d44; }
+  .phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 7.4%/3.8%; }
+  .btn { position: absolute; background: linear-gradient(180deg, #ff7aa8, #ec3f79); color: #fff; font-weight: 700; border-radius: 999px; text-align: center; padding: .42em 1.3em;
+         box-shadow: inset 0 .08em 0 rgba(255,255,255,.4), 0 .16em 0 #bf2f65, 0 .4em .8em rgba(191,47,101,.45); white-space: nowrap; }
+  .pill { position: absolute; background: #1d1424; color: #fff; border-radius: 12px; display: flex; align-items: center; gap: .45em; padding: .45em 1em; font-weight: 600; line-height: 1.05; white-space: nowrap; box-shadow: 0 .2em .5em rgba(0,0,0,.25); }
+  .pill b { font-size: 1.25em; font-weight: 700; }
+  .pt { position: absolute; transform: translate(-50%, -50%); text-align: center; }
+  .pt img { display: block; width: 100%; filter: drop-shadow(0 10px 14px rgba(80,30,60,.32)); }
+  .lab { font-weight: 700; color: #fff; -webkit-text-stroke: .13em #5b2a48; paint-order: stroke fill; margin-top: -.35em; white-space: nowrap; }
+  .chip { position: absolute; transform: translate(-50%, -50%); background: rgba(255,255,255,.93); border-radius: 999px; font-weight: 700; color: #5b2a48; padding: .32em .8em; white-space: nowrap; box-shadow: 0 .15em 0 rgba(120,60,160,.35); }
+  .chip.lock { background: rgba(70,50,90,.8); color: #fff; }
+  .badge { position: absolute; transform: translate(-50%, -50%); width: 1em; height: 1em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6b0, #ffc928 55%, #e48a00); box-shadow: 0 .04em 0 #b86a00, 0 .06em .15em rgba(0,0,0,.25); display: grid; place-items: center; }
+  .spark { position: absolute; color: #fffbe0; text-shadow: 0 0 .3em #fff3a0; transform: translate(-50%, -50%); }
+  .heart { position: absolute; color: #ff6fa3; transform: translate(-50%, -50%); text-shadow: 0 .05em .1em rgba(160,30,80,.3); }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="fluff" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feMerge><feMergeNode in="d"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
+<div id="ad"></div>
+<script>
+const AD = new URLSearchParams(location.search).get('ad');
+const W = innerWidth, H = innerHeight;
+const root = document.getElementById('ad');
+const P = (n) => 'out/plush/' + n + '.png', S = (n) => 'out/screens/' + n + '.jpg', A = (n) => 'art/' + n + '.png';
+const el = (tag, cls, html, css) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (css) e.style.cssText += css; root.appendChild(e); return e; };
+const LET = [["#ffc2da","#ff7fb2","#d9578d"],["#ffe2a6","#ffb347","#d98a1f"],["#c9f2b8","#6fd15a","#48a838"],["#bfe6ff","#4fb0ff","#2f88d6"],["#dccbff","#9c74ff","#7650dc"],["#ffcbbf","#ff806b","#d65a45"],["#ffeea0","#ffc928","#d6a00a"],["#bdf3e5","#38c9a8","#1fa184"],["#ffc8ee","#ee6bcf","#c444a6"],["#cad8ff","#6d8cff","#4a68dc"]];
+const TILT = [-5, 3, 0, 4, -3, 4, -4, 2, -3, 5];
+function logo(size, x, y, oneLine) {
+  const L = el('div', 'logo cx', null, `font-size:${size}px;left:${x}px;top:${y}px`);
+  let k = 0;
+  const words = oneLine ? ['Fluff Plush'] : ['Fluff', 'Plush'];
+  for (const w of words) { const r = document.createElement('div'); r.className = 'w'; L.appendChild(r); for (const c of w) { if (c === ' ') { r.appendChild(document.createTextNode('\u00a0')); continue; } const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; s.style.cssText = `--a:${LET[k][0]};--b:${LET[k][1]};--c:${LET[k][2]};transform:rotate(${TILT[k]}deg)`; r.appendChild(s); k++; } }
+  return L;
+}
+const bg = (img, css = '') => el('div', 'bg', null, (img ? `background-image:url(${img});` : '') + css);
+const grad = (a, b, c) => el('div', 'bg', null, `background:linear-gradient(160deg,${a},${b}${c ? ',' + c : ''})`);
+const cap = (txt, cls, size, x, y, rot = 0) => el('div', 'cap ' + (cls || ''), txt, `font-size:${size}px;left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotate(${rot}deg)`);
+const sub = (txt, size, x, y) => el('div', 'sub c', txt, `font-size:${size}px;left:${x}px;top:${y}px`);
+const phone = (img, x, y, w, rot = 0) => { const h = w * 1.78; const p = el('div', 'phone', `<img src="${S(img)}">`, `left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px;transform:rotate(${rot}deg)`); return p; };
+const pt = (img, x, y, size, label, lsize) => el('div', 'pt', `<img src="${P(img)}">` + (label ? `<div class="lab" style="font-size:${lsize || size * 0.16}px">${label}</div>` : ''), `left:${x}px;top:${y}px;width:${size}px`);
+const btn = (txt, size, x, y) => el('div', 'btn c', txt, `font-size:${size}px;left:${x}px;top:${y}px`);
+const gp = (size, x, y) => el('div', 'pill c', '<span style="font-size:1.6em">▶</span><span>Free on<br><b>Google Play</b></span>', `font-size:${size}px;left:${x}px;top:${y}px`);
+const sparkles = (n, seed = 1, color) => { let s = seed; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280); for (let i = 0; i < n; i++) el('div', 'spark', '✦', `left:${r() * W}px;top:${r() * H}px;font-size:${8 + r() * 18}px;opacity:${0.5 + r() * 0.5};${color ? 'color:' + color : ''}`); };
+const hearts = (n, seed = 3) => { let s = seed; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280); for (let i = 0; i < n; i++) el('div', 'heart', '♥', `left:${r() * W}px;top:${r() * H}px;font-size:${10 + r() * 16}px;opacity:${0.5 + r() * 0.5}`); };
+const FAM10 = [['peep-chick', 'Plushies'], ['floofy-goldie', 'Floofies'], ['forest-rusty-redpanda', 'Forest'], ['ocean-bubbles-puffer', 'Ocean'], ['sweets-cuppy-cupcake', 'Sweets'], ['safari-tigo-tiger', 'Safari'], ['garden-buzzy-bee', 'Garden'], ['arctic-polo-polarbear', 'Arctic'], ['dino-rexy', 'Dino'], ['magic-drago-dragon', 'Magic']];
+const WORLDS = [['🧸', 'Plushies', 1], ['🧶', 'Floofies', 1], ['🦔', 'Forest', 5], ['🐳', 'Ocean', 20], ['🧁', 'Sweets', 40], ['🦁', 'Safari', 50], ['🐝', 'Garden', 80], ['❄️', 'Arctic', 120], ['🦖', 'Dino', 180], ['🔮', 'Magic', 250]];
+
+const ADS = {
+  /* ================= SQUARE 1080×1080 (540 css @2x) ================= */
+  'sq-1-squish-merge'() {
+    bg(A('key-vertical'), 'background-position:center 72%;filter:saturate(1.05)');
+    el('div', 'bg', null, 'background:linear-gradient(90deg,rgba(255,215,90,.92) 0%,rgba(255,215,90,.6) 40%,rgba(255,215,90,0) 62%)');
+    logo(62, 140, 26);
+    cap('Squish!', '', 40, 140, 210, -6); cap('Merge!', 'y', 40, 140, 262, 4); cap('Collect!', 'p', 40, 140, 314, -3);
+    phone('gameplay-plushies', 400, 285, 205, 6);
+    btn('PLAY FREE ▶', 26, 140, 418); gp(12, 140, 492);
+  },
+  'sq-2-180-friends'() {
+    grad('#ffb3cf', '#ffd36b', '#9fd8ff'); el('div', 'dots'); sparkles(14, 5);
+    cap('180 fluffy friends!', 'y', 44, W / 2, 50);
+    FAM10.forEach(([img, n], i) => { const c = i % 5, r = Math.floor(i / 5); pt(img, 62 + c * 104, 175 + r * 170, 104, n, 16).style.zIndex = 100 - i; });
+    sub('Collect them all in Fluff Plush', 19, W / 2, 470); logo(30, W / 2, 492, true).style.display = 'none';
+    gp(11, W / 2, 516);
+  },
+  'sq-3-gifts'() {
+    bg(A('key-gift'));
+    el('div', 'bg', null, 'background:linear-gradient(0deg,rgba(40,15,70,.85) 0%,rgba(40,15,70,0) 38%)');
+    cap('Open surprise<br>gifts! 🎁', 'y', 44, W / 2, 68);
+    phone('gift-4star', 455, 395, 120, 8);
+    logo(34, 150, 440, true); gp(12, 150, 504);
+  },
+  'sq-4-meet-leo'() {
+    grad('#fff2a0', '#ffc928', '#f39a1b'); el('div', 'rays', null, 'inset:-60%;top:-40%'); sparkles(16, 9);
+    pt('leo-lion', W / 2, 300, 400);
+    cap('Meet Leo! 👑', 'y', 50, W / 2, 56);
+    sub('Merge your way to the King of Fluff', 19, W / 2, 112);
+    logo(30, 108, 482); gp(11, 450, 508);
+  },
+  'sq-5-magic-realm'() {
+    grad('#2b1350', '#5b2ca0', '#9b5cf0'); el('div', 'rays', null, 'opacity:.6'); sparkles(30, 11);
+    pt('magic-drago-dragon', 170, 310, 330); pt('magic-kitsune', 400, 330, 250);
+    cap('Unlock the<br>Magic Realm!', 'p', 44, W / 2, 80);
+    el('div', 'chip', '🔮 Reach Lv 250', 'font-size:20px;left:50%;top:478px');
+    logo(26, 90, 488, true).style.cssText += ';left:90px'; gp(10, 470, 510);
+  },
+  'sq-6-500-levels'() {
+    grad('#b9a7ff', '#7b55e0', '#3b1d6b'); el('div', 'dots'); sparkles(22, 13);
+    cap('Can you reach', 'p', 34, W / 2, 46);
+    const b = el('div', 'badge', '<span class="cap y" style="position:static;font-size:.32em;transform:none;line-height:.9">Lv<br>500</span>', `font-size:190px;left:${W / 2}px;top:185px`);
+    WORLDS.forEach(([e, n, lv], i) => { const c = i % 5, r = Math.floor(i / 5); const locked = lv > 20; el('div', 'chip' + (locked ? ' lock' : ''), locked ? `${e} 🔒 <span style="font-size:.85em">Lv ${lv}</span>` : `${e} ${n}`, `font-size:14px;left:${60 + c * 105}px;top:${338 + r * 44}px`); });
+    pt('safari-tigo-tiger', 66, 478, 104); pt('arctic-pengy-penguin', 474, 478, 104);
+    logo(24, W / 2, 432); gp(10, W / 2, 516);
+  },
+  'sq-7-floofies'() {
+    grad('#ffe7a6', '#ffb3cf', '#c9b2ff'); el('div', 'dots'); hearts(14, 2);
+    cap('Plus the original<br>Floofies! 🧶', 'y', 40, W / 2, 70);
+    pt('floofy-goldie', 150, 225, 170); pt('floofy-lulu', 390, 225, 170); pt('floofy-skye', 150, 365, 170); pt('floofy-prism', 390, 365, 170);
+    logo(30, W / 2, 452); gp(10, W / 2, 520);
+  },
+  'sq-8-worlds'() {
+    bg(A('key-worlds'), 'background-position:center');
+    el('div', 'bg', null, 'background:linear-gradient(0deg,rgba(255,255,255,0) 50%,rgba(255,255,255,.0) 100%)');
+    cap('10 magical<br>worlds!', 'p', 52, W / 2, 80);
+    el('div', 'sub c', '180 plushies · 500 levels', 'font-size:20px;left:50%;top:160px');
+    el('div', 'bg', null, 'background:linear-gradient(0deg,rgba(255,250,240,.96) 0%,rgba(255,250,240,.85) 20%,rgba(255,250,240,0) 36%)');
+    logo(36, W / 2, 428); gp(11, W / 2, 514);
+  },
+  /* ================= STORY 1080×1920 (360×640 @3x) ================= */
+  'st-1-key-art'() {
+    bg(A('key-vertical')); logo(66, W / 2, 34);
+    cap('Squish & merge<br>fluffy friends!', '', 28, W / 2, 196, -2);
+    btn('PLAY FREE ▶', 30, W / 2, 566); gp(13, W / 2, 618);
+  },
+  'st-2-gameplay'() {
+    grad('#ffe0ec', '#fff1c9', '#dff3ff'); el('div', 'dots'); hearts(10, 7);
+    logo(40, W / 2, 16);
+    cap('Drop · Match · Merge!', '', 26, W / 2, 128);
+    phone('gameplay-plushies', W / 2, 375, 222);
+    gp(12, W / 2, 612);
+  },
+  'st-3-gifts'() {
+    bg(A('key-gift'), 'background-size:auto 46%;background-repeat:no-repeat;background-position:center top;background-color:#3b1460');
+    el('div', 'bg', null, 'background:linear-gradient(180deg,rgba(59,20,96,0) 30%,rgba(59,20,96,1) 47%)');
+    cap('Open surprise<br>gifts! 🎁', 'y', 34, W / 2, 330);
+    phone('gift-4star', W / 2, 500, 112, 0);
+    gp(12, W / 2, 618);
+  },
+  'st-4-unlock-worlds'() {
+    grad('#9fd8ff', '#c9b2ff', '#ffb3cf'); el('div', 'dots'); sparkles(14, 21);
+    logo(40, W / 2, 14);
+    cap('Unlock 10 worlds!', 'p', 28, W / 2, 124);
+    FAM10.forEach(([img, n], i) => {
+      const y = 170 + i * 44; const lv = WORLDS[i][2];
+      pt(img, 68, y, 52).style.zIndex = 100 - i;
+      el('div', 'chip', `${WORLDS[i][0]} ${n}`, `font-size:16px;left:${W / 2}px;top:${y}px`);
+      el('div', 'chip' + (lv > 1 ? ' lock' : ''), lv > 1 ? `🔒 Lv ${lv}` : 'Open!', `font-size:13px;left:${W - 62}px;top:${y}px`);
+    });
+    gp(12, W / 2, 620);
+  },
+  'st-5-kid-safe'() {
+    grad('#e6fff4', '#bdf3e5', '#86e6c3'); el('div', 'dots'); hearts(10, 11);
+    logo(46, W / 2, 26);
+    cap('Made for kids 3+', 'g', 30, W / 2, 158);
+    const list = ['🙈 No personal data', '💬 No chat with strangers', '📴 Plays offline', '🌍 25 languages', '👨‍👩‍👧 Grown-up check'];
+    list.forEach((t, i) => el('div', 'chip', t, `font-size:18px;left:${W / 2}px;top:${222 + i * 50}px`));
+    pt('mochi-bunny', 80, 530, 130); pt('bamboo-panda', W / 2, 525, 140); pt('peep-chick', 280, 535, 120);
+    gp(12, W / 2, 620);
+  },
+  /* ================= LANDSCAPE 1920×1080 (960×540 @2x) ================= */
+  'ls-1-key-art'() {
+    bg(A('key-landscape'));
+    logo(88, 220, 60);
+    cap('Squish! Merge! Collect!', '', 34, 220, 290, -2);
+    btn('PLAY FREE ▶', 30, 220, 380); gp(14, 220, 462);
+  },
+  'ls-2-worlds'() {
+    bg(A('key-worlds'));
+    el('div', 'bg', null, 'background:linear-gradient(180deg,rgba(40,15,70,.55) 0%,rgba(40,15,70,0) 35%,rgba(40,15,70,0) 70%,rgba(40,15,70,.55) 100%)');
+    logo(56, W / 2, 18, true);
+    cap('10 magical worlds · 180 plushies', 'p', 32, W / 2, 128);
+    gp(14, W / 2, 500);
+  },
+  'ls-3-gameplay'() {
+    grad('#ffe0ec', '#fff1c9', '#dff3ff'); el('div', 'dots'); sparkles(14, 31, '#ffd36b');
+    logo(70, 250, 60);
+    cap('Drop, match &<br>merge!', '', 40, 250, 300, -2);
+    gp(14, 250, 440);
+    phone('gameplay-plushies', 590, 270, 220, -6); phone('gift-4star', 800, 280, 200, 6);
+  },
+  /* ================= YOUTUBE THUMBNAIL 1280×720 (640×360 @2x) ================= */
+  'yt-thumbnail'() {
+    grad('#fff2a0', '#ffc928', '#f39a1b'); el('div', 'rays', null, 'inset:-80%'); sparkles(14, 41);
+    pt('leo-lion', 470, 205, 300); pt('bamboo-panda', 340, 270, 170); pt('mochi-bunny', 590, 280, 150);
+    logo(58, 150, 20);
+    cap('SO<br>FLUFFY!', 'y', 54, 150, 250, -6);
+  },
+  /* ================= FACEBOOK / LINK 1200×628 (600×314 @2x) ================= */
+  'fb-link-1200x628'() {
+    bg(A('key-landscape'), 'background-position:center 60%');
+    logo(54, 140, 30);
+    sub('Drop · Match · Merge!', 16, 140, 172);
+    gp(12, 140, 244);
+  },
+  /* ================= PLAY STORE CAPTIONED SCREENSHOTS 1080×1920 ================= */
+  ...Object.fromEntries([
+    ['ps-1-drop-match-merge', 'gameplay-plushies', 'Drop, match<br>& merge!', '', ['#ffe0ec', '#fff1c9']],
+    ['ps-2-180-plushies', 'gameplay-safari', '180 fluffy<br>plush friends', 'y', ['#fff2a0', '#ffc95a']],
+    ['ps-3-surprise-gifts', 'gift-4star', 'Open surprise<br>gifts!', 'y', ['#5b2ca0', '#2b1350']],
+    ['ps-4-ten-worlds', 'gameplay-magic', '10 magical<br>worlds', 'p', ['#c9b2ff', '#7b55e0']],
+    ['ps-5-500-levels', 'home-locked-worlds', '500 levels<br>to unlock', 'p', ['#b9a7ff', '#ffb3cf']],
+    ['ps-6-daily-gifts', 'daily-streak', 'Daily gifts<br>& stickers', 'y', ['#ffd36b', '#ff9ec4']],
+    ['ps-7-kid-safe', 'settings-parental', 'Kid-safe &<br>offline', 'g', ['#e6fff4', '#86e6c3']],
+    ['ps-8-25-languages', 'language-japanese', 'Play in<br>25 languages', '', ['#dff3ff', '#ffe0ec']],
+  ].map(([id, shot, title, cls, [a, b]]) => [id, () => {
+    grad(a, b); el('div', 'dots'); sparkles(10, id.length * 7);
+    cap(title, cls, 36, W / 2, 82);
+    phone(shot, W / 2, 392, 250);
+  }])),
+};
+window.render = async () => {
+  ADS[AD]();
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+  await Promise.all([...document.querySelectorAll('.bg')].map((b) => { const m = /url\("?([^")]+)"?\)/.exec(b.style.backgroundImage); if (!m) return 0; return new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = m[1]; }); }));
+  return true;
+};
+window.LIST = Object.keys(ADS);
+</script>
+</body></html>

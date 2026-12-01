@@ -1,0 +1,33 @@
+{
+  "appId": "com.fluffplush.game",
+  "appName": "Fluff Plush",
+  "webDir": "dist",
+  "loggingBehavior": "none",
+  "android": {
+    "backgroundColor": "#FFF6EE",
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 250,
+      "backgroundColor": "#7b4fd8",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false,
+      "splashFullScreen": false,
+      "splashImmersive": false
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "LIGHT",
+      "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon",
+      "iconColor": "#FF5C9D"
+    }
+  }
+}

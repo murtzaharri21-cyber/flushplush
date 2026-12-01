@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="font.css">
+<style>html,body{margin:0;background:transparent}</style>
+<script src="fp-render.js"></script>
+</head><body>
+<canvas id="c"></canvas>
+<script>
+const FP = window.FP;
+// Render one plush on a transparent canvas and return PNG data
+window.renderPlush = (fam, level, px, mood, canvasPx) => {
+  FP.applyCollection(fam); FP.resetSprites(); FP.setPosterQuality(px);
+  const c = document.getElementById('c');
+  c.width = c.height = canvasPx;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, canvasPx, canvasPx);
+  g.imageSmoothingQuality = 'high';
+  FP.drawFloofy(g, level, canvasPx / 2, canvasPx * 0.56, px / 2, { mood, number: false, time: 0.6 });
+  return c.toDataURL('image/png');
+};
+// Family lineup poster (all 18 members) on a real canvas, returns PNG data
+window.renderLineup = (fam, title, emoji, bgTop, bgBot) => {
+  const W = 1080, H = 1350;
+  FP.applyCollection(fam); FP.resetSprites(); FP.setPosterQuality(220);
+  const c = document.getElementById('c'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, bgTop); gr.addColorStop(1, bgBot);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,0.18)';
+  for (let y = 30; y < H; y += 46) for (let x = (y / 46 % 2) * 23 + 20; x < W; x += 46) { g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI * 2); g.fill(); }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '700 74px Fredoka'; g.lineJoin = 'round';
+  g.lineWidth = 16; g.strokeStyle = 'rgba(90,40,70,0.85)'; g.strokeText(emoji + ' ' + title, W / 2, 96);
+  g.fillStyle = '#fff'; g.fillText(emoji + ' ' + title, W / 2, 96);
+  g.font = '600 32px Fredoka'; g.fillStyle = 'rgba(255,255,255,0.95)';
+  g.fillText('18 fluffy friends to collect', W / 2, 168);
+  const L = FP.LEVELS; const cols = 4, cell = 236, ox = (W - cols * cell) / 2 + cell / 2;
+  const rows = [4, 4, 4, 4, 2];
+  const spots = [];
+  let i = 0;
+  rows.forEach((n, r) => {
+    const start = W / 2 - (n - 1) * cell / 2;
+    for (let k = 0; k < n; k++, i++) spots.push([start + k * cell, 292 + r * 220, i]);
+  });
+  for (const [x, y, n] of spots) {
+    g.fillStyle = 'rgba(255,255,255,0.32)';
+    g.beginPath(); g.ellipse(x, y + 66, 70, 14, 0, 0, Math.PI * 2); g.fill();
+    FP.drawFloofy(g, n, x, y, 68, { mood: ['happy', 'joy', 'love', 'wink'][n % 4], number: false, time: n * 0.37 });
+  }
+  for (const [x, y, n] of spots) {
+    g.font = '700 26px Fredoka'; g.lineWidth = 7; g.strokeStyle = 'rgba(90,40,70,0.75)';
+    g.strokeText(L[n].name, x, y + 94); g.fillStyle = '#fff'; g.fillText(L[n].name, x, y + 94);
+    g.font = '700 21px Fredoka'; g.lineWidth = 6; g.strokeText(L[n].value.toLocaleString('en-US'), x, y + 121);
+    g.fillStyle = '#fff6c8'; g.fillText(L[n].value.toLocaleString('en-US'), x, y + 121);
+  }
+  return c.toDataURL('image/png');
+};
+window.ready = document.fonts.load('700 40px Fredoka').then(() => true);
+</script></body></html>

@@ -1,0 +1,40 @@
+import puppeteer from 'puppeteer';
+import fs from 'fs';
+import { spawn, execFileSync } from 'child_process';
+const fmt = process.argv[2] || 'v';
+const OUT = '/tmp/promo-video'; fs.mkdirSync(OUT, { recursive: true });
+const FPS = 30;
+const VIEW = { v: { width: 360, height: 640, deviceScaleFactor: 3 }, s: { width: 540, height: 540, deviceScaleFactor: 2 }, l: { width: 960, height: 540, deviceScaleFactor: 2 } }[fmt];
+const shim = fs.readFileSync('/home/user/sandbox/promo/shim.js', 'utf8');
+const browser = await puppeteer.launch({ headless: 'shell', args: ['--no-sandbox', '--disable-gpu', '--autoplay-policy=no-user-gesture-required'], protocolTimeout: 900000 });
+const page = await browser.newPage();
+const errs = [];
+page.on('pageerror', (e) => errs.push(e.message));
+page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+await page.evaluateOnNewDocument(shim);
+await page.setViewport(VIEW);
+await page.goto(`http://127.0.0.1:8765/promo/director.html?fmt=${fmt}`, { waitUntil: 'load' });
+await page.evaluate(() => window.__director.ready);
+const total = await page.evaluate(() => window.TOTAL);
+const frames = Math.round(total * FPS);
+const silent = `${OUT}/${fmt}-silent.mp4`;
+const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
+  '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-movflags', '+faststart', silent]);
+ff.stderr.on('data', (d) => process.stderr.write(d));
+const t0 = Date.now();
+for (let i = 0; i < frames; i++) {
+  const t = i / FPS;
+  await page.evaluate((t) => window.__director.frame(t), t);
+  const buf = await page.screenshot({ type: 'jpeg', quality: 93 });
+  if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
+  if (i % 90 === 0) console.log(`${fmt} frame ${i}/${frames} (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
+  if (i === Math.round(frames * 0.3) || i === Math.round(frames * 0.62) || i === Math.round(frames * 0.85)) fs.writeFileSync(`${OUT}/${fmt}-still-${i}.jpg`, buf);
+}
+ff.stdin.end();
+await new Promise((r) => ff.on('close', r));
+const events = await page.evaluate(() => window.__director.events());
+fs.writeFileSync(`${OUT}/${fmt}-events.json`, JSON.stringify({ total, events }));
+await browser.close();
+execFileSync('python3', ['/home/user/sandbox/promo/music.py', `${OUT}/${fmt}-events.json`, `${OUT}/${fmt}.wav`]);
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, '-i', `${OUT}/${fmt}.wav`, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', `${OUT}/${fmt}.mp4`]);
+console.log(`${fmt} done in ${((Date.now() - t0) / 1000).toFixed(0)}s · events ${events.length} · errors ${errs.length ? JSON.stringify(errs.slice(0, 5)) : 'none'}`);

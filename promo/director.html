@@ -1,0 +1,341 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="font.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #ffd23f; font-family: Fredoka, sans-serif; }
+  .scene { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+  .bg { position: absolute; inset: -4%; background-size: cover; background-position: center; will-change: transform; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.28) 2px, transparent 2.5px); background-size: 22px 22px; }
+  .abs { position: absolute; }
+  .center { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  /* puffy logo */
+  .logo { position: absolute; font-weight: 700; line-height: .92; filter: url(#fluff); text-align: center; white-space: nowrap; }
+  .logo .w { display: flex; justify-content: center; }
+  .ch { display: inline-block; color: transparent; background: linear-gradient(180deg, var(--a) 0%, var(--b) 52%, var(--b) 82%, var(--c) 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 .05em 0 var(--c)) drop-shadow(0 .1em .1em rgba(110,50,100,.35)); padding: 0 .01em; }
+  /* captions */
+  .cap { position: absolute; font-weight: 700; color: #fff; text-align: center; line-height: 1.02; letter-spacing: .005em;
+         -webkit-text-stroke: .11em #5b2a48; paint-order: stroke fill; text-shadow: 0 .08em 0 #ff5c9d, 0 .14em .2em rgba(90,30,70,.35); white-space: nowrap; }
+  .cap.y { -webkit-text-stroke-color: #7a3f00; text-shadow: 0 .08em 0 #ffb21f, 0 .14em .2em rgba(90,30,70,.35); }
+  .cap.p { -webkit-text-stroke-color: #3b1d6b; text-shadow: 0 .08em 0 #9c6bff, 0 .14em .2em rgba(40,10,70,.35); }
+  .sub { position: absolute; font-weight: 600; color: #5b2a48; text-align: center; background: rgba(255,255,255,.88); border-radius: 999px; padding: .35em .9em; box-shadow: 0 .18em 0 rgba(201,58,110,.35); white-space: nowrap; }
+  .phone { position: absolute; border-radius: 30px; background: #1d1424; padding: 9px; box-shadow: 0 18px 40px rgba(80,30,60,.45), inset 0 0 0 2px #3b2d44; }
+  .phone .scr { width: 100%; height: 100%; border-radius: 22px; overflow: hidden; position: relative; background: #fff6ee; }
+  .phone iframe { border: 0; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .hand { position: absolute; font-size: 38px; line-height: 1; transform-origin: 30% 10%; filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); pointer-events: none; z-index: 5; }
+  .pt { position: absolute; transform: translate(-50%, -50%); text-align: center; }
+  .pt img { display: block; width: 100%; filter: drop-shadow(0 10px 12px rgba(80,30,60,.3)); }
+  .pt .lab { font-weight: 700; color: #fff; -webkit-text-stroke: .12em #5b2a48; paint-order: stroke fill; margin-top: -.3em; white-space: nowrap; }
+  .chip { position: absolute; transform: translate(-50%, -50%); background: rgba(255,255,255,.92); border-radius: 999px; font-weight: 700; color: #5b2a48; padding: .3em .75em; white-space: nowrap; box-shadow: 0 .15em 0 rgba(120,60,160,.35); }
+  .chip.lock { background: rgba(70,50,90,.78); color: #fff; }
+  .counter { position: absolute; white-space: nowrap; line-height: 1; font-weight: 700; color: #fff; text-align: center; -webkit-text-stroke: .08em #3b1d6b; paint-order: stroke fill; text-shadow: 0 .06em 0 #9c6bff; }
+  .btn { position: absolute; background: linear-gradient(180deg, #ff7aa8, #ec3f79); color: #fff; font-weight: 700; border-radius: 999px; text-align: center; box-shadow: inset 0 .08em 0 rgba(255,255,255,.4), 0 .16em 0 #bf2f65, 0 .4em .8em rgba(191,47,101,.45); white-space: nowrap; }
+  .pill { position: absolute; background: #1d1424; color: #fff; border-radius: 14px; display: flex; align-items: center; gap: .45em; padding: .4em .9em; font-weight: 600; white-space: nowrap; box-shadow: 0 .2em .5em rgba(0,0,0,.25); }
+  .pill b { font-weight: 700; }
+  .spark { position: absolute; color: #fffbe0; text-shadow: 0 0 10px #fff3a0; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 50; }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="fluff" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feMerge><feMergeNode in="d"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
+<div id="root"></div>
+<div class="flash" id="flash"></div>
+<script>
+(() => {
+const FMT = new URLSearchParams(location.search).get('fmt') || 'v';
+const W = innerWidth, H = innerHeight, U = Math.min(W, H) / 100; // 1U = 1% of short side
+const PLUSH = (n) => 'out/plush/' + n + '.png';
+const ART = (n) => 'art/' + n + '.png';
+
+/* ---------- timeline per format ---------- */
+const T = {
+  v: { hook: [0, 2.6], play: [2.6, 10.0], fam: [10.0, 12.8], worlds: [12.8, 15.4], gift: [15.4, 19.0], end: [19.0, 22.0], total: 22 },
+  s: { hook: [0, 2.2], play: [2.2, 7.6], fam: [7.6, 9.9], gift: [9.9, 13.2], end: [13.2, 16.0], total: 16 },
+  l: { hook: [0, 3.0], play: [3.0, 11.5], fam: [11.5, 14.5], worlds: [14.5, 17.5], gift: [17.5, 21.5], end: [21.5, 26.0], total: 26 },
+}[FMT];
+window.TOTAL = T.total;
+const XF = 0.35;
+
+/* ---------- helpers ---------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeOutBack = (x) => { x = clamp(x, 0, 1); const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+const pop = (t, t0, d = 0.45) => easeOutBack((t - t0) / d);
+const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; parent.appendChild(e); return e; };
+const root = document.getElementById('root');
+const scene = (name, bgImg, bgCss) => {
+  const s = el('div', 'scene', root); s.dataset.name = name;
+  const bg = el('div', 'bg', s); if (bgImg) bg.style.backgroundImage = `url(${bgImg})`; if (bgCss) bg.style.background = bgCss;
+  return { s, bg };
+};
+const vis = (name) => { const r = T[name]; return r; };
+const sceneAlpha = (t, r) => { if (!r) return 0; const [a, b] = r; if (t < a - XF || t > b + 0.0001) return 0; if (t < a) return clamp((t - (a - XF)) / XF, 0, 1); return 1; };
+const LET = [["#ffc2da","#ff7fb2","#d9578d"],["#ffe2a6","#ffb347","#d98a1f"],["#c9f2b8","#6fd15a","#48a838"],["#bfe6ff","#4fb0ff","#2f88d6"],["#dccbff","#9c74ff","#7650dc"],["#ffcbbf","#ff806b","#d65a45"],["#ffeea0","#ffc928","#d6a00a"],["#bdf3e5","#38c9a8","#1fa184"],["#ffc8ee","#ee6bcf","#c444a6"],["#cad8ff","#6d8cff","#4a68dc"]];
+const TILT = [-5, 3, 0, 4, -3, 4, -4, 2, -3, 5];
+function logo(parent, sizePx) {
+  const L = el('div', 'logo', parent); L.style.fontSize = sizePx + 'px';
+  let k = 0; const chs = [];
+  for (const w of ['Fluff', 'Plush']) {
+    const row = el('div', 'w', L);
+    for (const c of w) { const s = el('span', 'ch', row, c); s.style.cssText = `--a:${LET[k][0]};--b:${LET[k][1]};--c:${LET[k][2]}`; s.dataset.tilt = TILT[k]; chs.push(s); k++; }
+  }
+  return { L, chs };
+}
+const animLogo = (lg, t, t0) => lg.chs.forEach((c, i) => {
+  const p = pop(t, t0 + i * 0.05, 0.5);
+  const bob = Math.sin((t - t0) * 3.2 + i * 0.7) * 0.06 * clamp((t - t0 - 0.8) / 0.4, 0, 1);
+  c.style.transform = `translateY(${(1 - Math.min(p, 1)) * 40 + bob * 40}px) scale(${Math.max(0, p)}) rotate(${c.dataset.tilt}deg)`;
+});
+function caption(parent, text, cls, sizePx, x, y) { const c = el('div', 'cap ' + (cls || ''), parent, text); c.style.fontSize = sizePx + 'px'; c.style.left = x + 'px'; c.style.top = y + 'px'; return c; }
+const animCap = (c, t, t0, t1 = 1e9) => {
+  const p = pop(t, t0, 0.42), out = t > t1 ? clamp((t - t1) / 0.25, 0, 1) : 0;
+  c.style.opacity = t < t0 ? 0 : 1 - out;
+  c.style.transform = `translate(-50%, -50%) scale(${Math.max(0, p) * (1 - out * 0.3)}) rotate(${Math.sin((t - t0) * 2.4) * 2}deg)`;
+};
+
+/* ---------- layout per format ---------- */
+const L = {
+  v: { phone: [10, 66, 340, 566], cap: [W / 2, 36], capSize: 30, gameW: 322, gameH: 548, gameScale: 1 },
+  s: { phone: [W * 0.455, 22, 270 + 18, 480 + 18], cap: [W * 0.235, H * 0.5], capSize: 32, gameW: 300, gameH: 533, gameScale: 0.9 },
+  l: { phone: [W * 0.58, 22, 270 + 18, 480 + 18], cap: [W * 0.3, H * 0.5], capSize: 44, gameW: 300, gameH: 533, gameScale: 0.9 },
+}[FMT];
+
+/* ---------- scenes ---------- */
+// 1. HOOK
+const hook = scene('hook', ART(FMT === 'l' ? 'key-landscape' : 'key-vertical'));
+if (FMT === 's') hook.bg.style.backgroundPosition = 'center 70%';
+const hookLogo = logo(hook.s, FMT === 'l' ? 88 : FMT === 's' ? 76 : 64);
+hookLogo.L.style.cssText += FMT === 'l' ? `left:${W * 0.22}px;top:${H * 0.2}px;transform:translateX(-50%)` : `left:50%;top:${FMT === 'v' ? H * 0.06 : H * 0.05}px;transform:translateX(-50%)`;
+const hookWords = (FMT === 'l' ? ['Squish!', 'Merge!', 'Collect!'] : ['Squish!', 'Merge!', 'Collect!']).map((w, i) => {
+  const pos = FMT === 'l' ? [W * 0.22, H * 0.635 + i * 56] : FMT === 's' ? [[W * 0.2, H * 0.36], [W * 0.82, H * 0.48], [W * 0.2, H * 0.62]][i] : [[W * 0.24, H * 0.3], [W * 0.76, H * 0.36], [W * 0.26, H * 0.44]][i];
+  return caption(hook.s, w, ['', 'y', 'p'][i], FMT === 'l' ? 52 : FMT === 's' ? 46 : 38, pos[0], pos[1]);
+});
+
+// 2. PLAY (real game)
+const play = scene('play', null, 'linear-gradient(160deg,#ffe0ec,#fff1c9 55%,#dff3ff)');
+el('div', 'dots', play.s);
+function phone(parent) {
+  const [x, y, w, h] = L.phone;
+  const p = el('div', 'phone', parent); p.style.cssText += `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  const scr = el('div', 'scr', p);
+  return { p, scr };
+}
+const playPhone = phone(play.s);
+const gameFrame = el('iframe', '', playPhone.scr);
+const playCaps = FMT === 'v'
+  ? [caption(play.s, 'Drop & match!', '', 30, W / 2, 34), caption(play.s, 'Make BIG combos!', 'y', 30, W / 2, 34)]
+  : [caption(play.s, 'Drop<br>& match!', '', L.capSize, L.cap[0], L.cap[1] - 40), caption(play.s, 'Make BIG<br>combos!', 'y', L.capSize, L.cap[0], L.cap[1] - 40)];
+const playSub = FMT === 'v' ? null : (() => { const s = el('div', 'sub', play.s, 'Same number = MERGE ✨'); s.style.fontSize = (FMT === 'l' ? 22 : 16) + 'px'; s.style.left = L.cap[0] + 'px'; s.style.top = (L.cap[1] + (FMT === 'l' ? 80 : 70)) + 'px'; return s; })();
+const playLogo = FMT === 'v' ? null : logo(play.s, FMT === 'l' ? 44 : 34);
+if (playLogo) playLogo.L.style.cssText += `left:${L.cap[0]}px;top:${FMT === 'l' ? 40 : 26}px;transform:translateX(-50%)`;
+const hand = el('div', 'hand', play.s, '👆');
+
+// 3. FAMILIES
+const fam = scene('fam', null, 'linear-gradient(160deg,#ffb3cf,#ffd36b 50%,#9fd8ff)');
+el('div', 'dots', fam.s);
+const famCap = caption(fam.s, '180 fluffy friends!', 'y', FMT === 'l' ? 56 : FMT === 's' ? 48 : 34, W / 2, FMT === 'v' ? 54 : H * 0.12);
+const FAMS = [['peep-chick', 'Plushies'], ['floofy-goldie', 'Floofies'], ['forest-rusty-redpanda', 'Forest'], ['ocean-bubbles-puffer', 'Ocean'], ['sweets-cuppy-cupcake', 'Sweets'],
+  ['safari-tigo-tiger', 'Safari'], ['garden-buzzy-bee', 'Garden'], ['arctic-polo-polarbear', 'Arctic'], ['dino-rexy', 'Dino'], ['magic-drago-dragon', 'Magic']];
+const famItems = FAMS.map(([img, name], i) => {
+  const d = el('div', 'pt', fam.s, `<img src="${PLUSH(img)}"><div class="lab">${name}</div>`);
+  let cols = FMT === 'v' ? 2 : 5, rows = FMT === 'v' ? 5 : 2;
+  const c = i % cols, r = Math.floor(i / cols);
+  const gw = FMT === 'v' ? W * 0.86 : W * (FMT === 'l' ? 0.84 : 0.94), gh = FMT === 'v' ? H * 0.83 : H * 0.68;
+  const x = (W - gw) / 2 + gw * (c + 0.5) / cols, y = (FMT === 'v' ? H * 0.155 : H * 0.27) + gh * (r + 0.5) / rows;
+  const size = FMT === 'v' ? 86 : FMT === 'l' ? 150 : 108;
+  d.style.zIndex = String(100 - i);
+  d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.width = size + 'px';
+  d.querySelector('.lab').style.fontSize = (size * 0.17) + 'px';
+  return d;
+});
+
+// 4. WORLDS / LOCKED LEVELS
+let worlds = null;
+if (T.worlds) {
+  worlds = scene('worlds', ART('key-worlds'));
+  worlds.bg.style.filter = 'brightness(.62) saturate(1.1)';
+  const cap = caption(worlds.s, 'Unlock 10 worlds!', 'p', FMT === 'l' ? 56 : 34, W / 2, FMT === 'v' ? 60 : H * 0.12);
+  const counter = el('div', 'counter', worlds.s); counter.style.fontSize = (FMT === 'l' ? 96 : 74) + 'px';
+  counter.style.left = '50%'; counter.style.top = (FMT === 'v' ? H * 0.17 : H * 0.22) + 'px'; counter.style.transform = 'translateX(-50%)';
+  const CH = [['🧸', 'Plushies', 1], ['🧶', 'Floofies', 1], ['🦔', 'Forest', 5], ['🐳', 'Ocean', 20], ['🧁', 'Sweets', 40], ['🦁', 'Safari', 50], ['🐝', 'Garden', 80], ['❄️', 'Arctic', 120], ['🦖', 'Dino', 180], ['🔮', 'Magic', 250]];
+  const chips = CH.map(([e, n, lv], i) => {
+    const c = el('div', 'chip', worlds.s); c.style.fontSize = (FMT === 'l' ? 26 : 19) + 'px';
+    const cols = FMT === 'v' ? 2 : 5, col = i % cols, row = Math.floor(i / cols);
+    const gw = W * (FMT === 'v' ? 0.86 : 0.86);
+    c.style.left = ((W - gw) / 2 + gw * (col + 0.5) / cols) + 'px';
+    c.style.top = ((FMT === 'v' ? H * 0.47 : H * 0.62) + row * (FMT === 'v' ? 56 : 74)) + 'px';
+    return { c, e, n, lv };
+  });
+  worlds.update = (t, t0) => {
+    animCap(cap, t, t0 + 0.05);
+    const k = easeOut((t - t0 - 0.3) / ((T.worlds[1] - T.worlds[0]) - 0.9));
+    const lvl = Math.max(1, Math.round(1 + 499 * Math.pow(k, 1.6)));
+    counter.innerHTML = `Lv <span style="color:#ffe27a">${lvl}</span><span style="font-size:.38em;display:block;margin-top:-.1em">/ 500 levels</span>`;
+    counter.style.transform = `translateX(-50%) scale(${1 + 0.04 * Math.sin(t * 18) * (k < 1 ? 1 : 0)})`;
+    chips.forEach((ch, i) => {
+      const open = lvl >= ch.lv;
+      const was = ch.c.dataset.open === '1';
+      ch.c.className = 'chip' + (open ? '' : ' lock');
+      ch.c.innerHTML = open ? `${ch.e} ${ch.n}` : `🔒 ${ch.n} <span style="font-size:.7em;opacity:.85">Lv ${ch.lv}</span>`;
+      if (open && !was) { ch.c.dataset.open = '1'; ch.c.dataset.at = t; window.__events.push({ t, type: 'unlock' }); }
+      const at = +(ch.c.dataset.at || -9);
+      const s = open ? (t - at < 0.4 ? 1 + 0.35 * Math.sin(Math.PI * (t - at) / 0.4) : 1) : 0.92;
+      const appear = pop(t, t0 + 0.15 + i * 0.04, 0.4);
+      ch.c.style.transform = `translate(-50%,-50%) scale(${Math.max(0, appear) * s})`;
+    });
+  };
+}
+
+// 5. GIFT (real game)
+const gift = scene('gift', ART('key-gift'));
+gift.bg.style.filter = 'blur(6px) brightness(.75)';
+const giftPhone = phone(gift.s);
+const giftFrame = el('iframe', '', giftPhone.scr);
+const giftCap = FMT === 'v' ? caption(gift.s, 'Open surprise gifts!', 'y', 30, W / 2, 34) : caption(gift.s, 'Open<br>surprise<br>gifts!', 'y', L.capSize, L.cap[0], L.cap[1] - 20);
+
+// 6. END CARD
+const end = scene('end', ART(FMT === 'l' ? 'key-landscape' : 'key-vertical'));
+end.bg.style.filter = 'brightness(1.02)';
+if (FMT === 's') end.bg.style.backgroundPosition = 'center 75%';
+const endLogo = logo(end.s, FMT === 'l' ? 96 : FMT === 's' ? 84 : 70);
+endLogo.L.style.cssText += FMT === 'l' ? `left:${W * 0.25}px;top:${H * 0.13}px;transform:translateX(-50%)` : `left:50%;top:${H * 0.05}px;transform:translateX(-50%)`;
+const endSub = el('div', 'sub', end.s, '500 levels · 10 worlds · Ages 3+');
+endSub.style.fontSize = (FMT === 'l' ? 24 : FMT === 's' ? 20 : 16) + 'px';
+const endBtn = el('div', 'btn', end.s, 'PLAY FREE ▶');
+endBtn.style.fontSize = (FMT === 'l' ? 40 : FMT === 's' ? 36 : 30) + 'px'; endBtn.style.padding = '.45em 1.3em';
+const endPill = el('div', 'pill', end.s, '<span style="font-size:1.5em">▶</span><span>Free on<br><b style="font-size:1.25em">Google Play</b></span>');
+endPill.style.fontSize = (FMT === 'l' ? 18 : FMT === 's' ? 15 : 13) + 'px'; endPill.style.lineHeight = '1.05';
+const place = (e, x, y) => { e.style.left = x + 'px'; e.style.top = y + 'px'; };
+if (FMT === 'l') { place(endSub, W * 0.25, H * 0.56); place(endBtn, W * 0.25, H * 0.72); place(endPill, W * 0.25, H * 0.88); }
+else if (FMT === 's') { place(endSub, W / 2, H * 0.36); place(endBtn, W / 2, H * 0.84); place(endPill, W / 2, H * 0.95); }
+else { place(endSub, W / 2, H * 0.26); place(endBtn, W / 2, H * 0.86); place(endPill, W / 2, H * 0.95); }
+[endSub, endBtn, endPill].forEach((e) => (e.style.transform = 'translate(-50%,-50%)'));
+
+/* ---------- game control ---------- */
+window.__events = [];
+let g = null, lastDrop = -9, pendingDrop = null;
+const gw = () => gameFrame.contentWindow, gfw = () => giftFrame.contentWindow;
+function canvasRect(frame) { const c = frame.contentDocument?.querySelector('canvas[role=img]'); return c ? c.getBoundingClientRect() : null; }
+function clickIn(frame, re) { const b = [...frame.contentDocument.querySelectorAll('button')].find((b) => re.test(b.textContent.replace(/\s+/g, ' ').trim())); if (b) b.click(); return !!b; }
+function botChooseX() {
+  const lv = g.current; if (lv == null) return null;
+  const same = g.balls.filter((b) => b.level === lv).sort((a, b) => (a.y - a.r) - (b.y - b.r));
+  if (same.length) return same[0].x + (Math.random() - 0.5) * 6;
+  const near = g.balls.filter((b) => b.level === lv + 1 || b.level === lv - 1).sort((a, b) => (a.y - a.r) - (b.y - b.r));
+  if (near.length) return near[0].x + (Math.random() < 0.5 ? -1 : 1) * (near[0].r + 10);
+  return 80 + Math.random() * 240;
+}
+
+/* ---------- layout iframes ---------- */
+for (const f of [gameFrame, giftFrame]) {
+  f.style.width = L.gameW + 'px'; f.style.height = L.gameH + 'px'; f.style.transform = `scale(${L.gameScale})`;
+}
+
+/* ---------- per-frame render ---------- */
+let vt = 0, startedPlay = false, giftStep = 0, flashAt = -9;
+const sceneOrder = ['hook', 'play', 'fam', 'worlds', 'gift', 'end'];
+function frame(t) {
+  const dt = t - vt; vt = t;
+  // step the real games while their scene is (nearly) visible
+  if (t >= T.play[0] - 0.6 && t <= T.play[1] + 0.1) gw().__vt.step(dt);
+  if (t >= T.gift[0] - 0.6 && t <= T.gift[1] + 0.1) gfw().__vt.step(dt);
+  if (!startedPlay && t >= T.play[0] - 0.55) { startedPlay = clickIn(gameFrame, /Continue/); g = gw().__game; if (g) { const o = g.cb.onEvent; g.cb.onEvent = (e) => { window.__events.push({ t: vt, type: e.type, combo: e.combo || 0, level: e.level || 0 }); o && o(e); }; } }
+  // bot
+  let handTarget = null;
+  if (g && t > T.play[0] + 0.25 && t < T.play[1] - 0.4 && g.phase === 'playing') {
+    if (!pendingDrop && g.current != null && t - lastDrop > 0.62) { const x = botChooseX(); if (x != null) { g.aimX = x; pendingDrop = t + 0.3; } }
+    if (pendingDrop && t >= pendingDrop) { g.drop(); window.__events.push({ t, type: 'drop' }); lastDrop = t; pendingDrop = null; }
+    handTarget = g.heldX;
+  }
+  // gift actions
+  if (t >= T.gift[0] + 0.25 && giftStep === 0) { const fab = giftFrame.contentDocument.querySelector('.gift-fab'); if (fab) { fab.click(); giftStep = 1; } }
+  if (t >= T.gift[0] + 1.05 && giftStep === 1) { const b = giftFrame.contentDocument.querySelector('.gift-btn'); if (b) { b.click(); giftStep = 2; window.__events.push({ t, type: 'giftShake' }); } }
+  if (giftStep === 2 && t >= T.gift[0] + 1.8) { giftStep = 3; window.__events.push({ t, type: 'giftOpen' }); }
+
+  // scene alphas
+  for (const s of root.children) {
+    const r = T[s.dataset.name]; const a = sceneAlpha(t, r);
+    s.style.opacity = a; s.style.display = a > 0 ? 'block' : 'none';
+  }
+  // whoosh events
+  for (const n of sceneOrder) if (T[n] && T[n][0] > 0 && Math.abs(t - (T[n][0] - XF)) < 1 / 60) window.__events.push({ t, type: 'whoosh' });
+
+  // HOOK
+  if (t <= T.hook[1]) {
+    hook.bg.style.transform = `scale(${1.02 + t * 0.025})`;
+    animLogo(hookLogo, t, 0.2);
+    hookWords.forEach((w, i) => animCap(w, t, 0.95 + i * 0.32));
+  }
+  // PLAY
+  if (sceneAlpha(t, T.play) > 0) {
+    const t0 = T.play[0], mid = (T.play[0] + T.play[1]) / 2;
+    animCap(playCaps[0], t, t0 + 0.1, mid); animCap(playCaps[1], t, mid + 0.25);
+    if (playSub) { playSub.style.opacity = clamp((t - t0 - 0.6) / 0.3, 0, 1); playSub.style.transform = `translate(-50%,-50%) scale(${Math.max(0, pop(t, t0 + 0.6))})`; }
+    if (playLogo) animLogo(playLogo, t, t0);
+    const rect = canvasRect(gameFrame);
+    if (rect && handTarget != null) {
+      const [px, py] = L.phone; const sc = L.gameScale;
+      const hx = px + 9 + (rect.left + (handTarget / 400) * rect.width) * sc;
+      const hy = py + 9 + (rect.top + (54 / 610) * rect.height) * sc + 44;
+      const tap = pendingDrop ? clamp(1 - (pendingDrop - t) / 0.3, 0, 1) : 0;
+      hand.style.left = (hx - 12) + 'px'; hand.style.top = hy + 'px';
+      hand.style.opacity = 1;
+      hand.style.transform = `scale(${1 - 0.18 * Math.sin(Math.PI * tap)}) rotate(-12deg)`;
+    } else hand.style.opacity = 0;
+  }
+  // FAMILIES
+  if (sceneAlpha(t, T.fam) > 0) {
+    const t0 = T.fam[0];
+    animCap(famCap, t, t0 + 0.05);
+    famItems.forEach((d, i) => {
+      const p = pop(t, t0 + 0.2 + i * 0.1, 0.5);
+      const bob = Math.sin((t - t0) * 4 + i) * 4;
+      d.style.opacity = t < t0 + 0.2 + i * 0.1 ? 0 : 1;
+      d.style.transform = `translate(-50%,-50%) translateY(${bob}px) scale(${Math.max(0, p)})`;
+      if (Math.abs(t - (t0 + 0.2 + i * 0.1)) < 1 / 60) window.__events.push({ t, type: 'pop', i });
+    });
+  }
+  if (worlds && sceneAlpha(t, T.worlds) > 0) worlds.update(t, T.worlds[0]);
+  // GIFT
+  if (sceneAlpha(t, T.gift) > 0) animCap(giftCap, t, T.gift[0] + 0.1);
+  // END
+  if (sceneAlpha(t, T.end) > 0) {
+    const t0 = T.end[0];
+    end.bg.style.transform = `scale(${1.08 - (t - t0) * 0.02})`;
+    animLogo(endLogo, t, t0 + 0.05);
+    endSub.style.transform = `translate(-50%,-50%) scale(${Math.max(0, pop(t, t0 + 0.55))})`;
+    const pulse = 1 + 0.06 * Math.sin((t - t0) * 7);
+    endBtn.style.transform = `translate(-50%,-50%) scale(${Math.max(0, pop(t, t0 + 0.8)) * (t > t0 + 1.3 ? pulse : 1)})`;
+    endPill.style.transform = `translate(-50%,-50%) scale(${Math.max(0, pop(t, t0 + 1.05))})`;
+    if (Math.abs(t - (t0 + 0.8)) < 1 / 60) window.__events.push({ t, type: 'cta' });
+  }
+  // a quick white flash on the gift opening
+  const fl = document.getElementById('flash');
+  const fo = T.gift[0] + 1.8;
+  fl.style.opacity = t > fo && t < fo + 0.25 ? 0.55 * (1 - (t - fo) / 0.25) : 0;
+}
+
+/* ---------- boot ---------- */
+async function boot() {
+  // gift iframe: seed one legendary gift (+ a jar so it looks lived-in), load, then clean up
+  const SET = JSON.stringify({ v: 2, lang: 'en', dark: false, reduceMotion: false, haptics: false, reminder: false, reminderTime: '17:00' });
+  const JAR = JSON.stringify({ v: 1, score: 2400, maxLevel: 9, merges: 40, bestCombo: 4, drops: 60, current: 1, next: 0,
+    balls: [[8, 110, 525, 0], [7, 290, 530, 0], [5, 220, 430, 0], [4, 80, 420, 0], [6, 330, 420, 0], [2, 160, 360, 0], [3, 270, 350, 0], [0, 215, 330, 0], [1, 120, 340, 0], [0, 345, 350, 0], [1, 300, 300, 0], [2, 60, 330, 0]] });
+  const base = { 'floofies.settings': SET, 'floofies.xp': '52000', 'floofies.seen': '11', 'floofies.best': '18450', 'floofies.boosters': JSON.stringify({ pop: 5, rainbow: 4, shake: 6 }), 'floofies.save': JAR, 'floofies.streak': JSON.stringify({ day: 2, last: new Date().toDateString() }) };
+  localStorage.clear(); for (const [k, v] of Object.entries(base)) localStorage.setItem(k, v);
+  localStorage.setItem('floofies.gifts', JSON.stringify([{ id: 777, tier: 3, why: 'level', n: 25, items: { pop: 4, rainbow: 4, shake: 4 } }]));
+  await new Promise((res) => { giftFrame.onload = res; giftFrame.src = '../dist/index.html#promo'; });
+  // wait (real time) until the game has read the gift and shows its gift button
+  for (let i = 0; i < 100 && !giftFrame.contentDocument.querySelector('.gift-fab'); i++) await new Promise((r) => window.__realSetTimeout(r, 100));
+  localStorage.removeItem('floofies.gifts');
+  await new Promise((res) => { gameFrame.onload = res; gameFrame.src = '../dist/index.html#promo'; });
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+  // let both games settle a little (build sprites, show menu)
+  for (let i = 0; i < 20; i++) { gw().__vt.step(1 / 30); gfw().__vt.step(1 / 30); }
+  frame(0);
+  return true;
+}
+window.__director = { ready: boot(), frame, events: () => window.__events };
+})();
+</script>
+</body></html>

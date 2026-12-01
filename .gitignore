@@ -1,0 +1,27 @@
+
+# Dependencies and generated output
+node_modules/
+dist/
+.preview/
+*.apk
+*.aab
+
+# Generated download mirrors
+Downloads/
+release/downloads/
+release/apk/
+release/aab/
+
+# Local tooling and runtime state
+.dart_tool/
+.idea/
+.vscode/
+*.log
+*.out
+
+# Android signing secrets - never commit these publicly
+android/keystore.properties
+android/local.properties
+flutter/android/local.properties
+release/*.jks
+release/KEYSTORE-INFO-KEEP-SECRET.txt

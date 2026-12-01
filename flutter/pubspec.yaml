@@ -1,0 +1,26 @@
+name: fluff_plush
+description: Fluff Plush – a cosy merge puzzle for ages 3+. Drop fluffy plush animals into a jar, match two of a kind and merge them.
+publish_to: "none"
+version: 1.0.2+3
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  audioplayers: ^5.2.1
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    # Optional: download Fredoka (OFL) from fonts.google.com and drop the .ttf here.
+    # The game falls back to the system font if it's not present.
+    - family: Fredoka
+      fonts: []
